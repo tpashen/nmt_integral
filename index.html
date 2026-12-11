@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>НМТ • Математика: Інтеграл і застосування інтегралу</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX для чіткого рендерингу математичних формул як на реальному НМТ -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    /* Офіційний стиль навігації НМТ */
+    .nmt-header {
+      background-color: #1e3a8a;
+      color: #ffffff;
+    }
+
+    .nmt-q-btn {
+      width: 36px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #374151;
+      transition: all 0.15s ease;
+    }
+
+    .nmt-q-btn:hover {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+
+    .nmt-q-btn.answered {
+      background-color: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+
+    .nmt-q-btn.active {
+      background-color: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Радіо-кнопки варіантів відповіді НМТ */
+    .nmt-option-row {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .nmt-option-row:hover {
+      background-color: #f8fafc;
+      border-color: #93c5fd;
+    }
+
+    .nmt-option-row.selected {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+    }
+
+    /* Таблиця відповідностей (Логічні пари) як на НМТ */
+    .match-cell {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background-color: #fff;
+      transition: all 0.12s;
+    }
+
+    .match-cell:hover {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+
+    .match-cell.checked {
+      background-color: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .katex {
+      font-size: 1.08em;
+    }
+
+    /* Вбудований рендеринг дробів та інтегралів без зовнішніх бібліотек */
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+      line-height: 1.1;
+    }
+    .math-frac-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .math-frac-den {
+      padding: 1px 3px 0;
+    }
+    .math-int {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    .math-int-sym {
+      font-size: 1.45em;
+      line-height: 1;
+      font-family: "Times New Roman", Georgia, serif;
+    }
+    .math-int-limits {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.72em;
+      line-height: 1.05;
+      margin-left: 1px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ВЕРХНЯ ПАНЕЛЬ ІНТЕРФЕЙСУ НМТ -->
+  <header class="nmt-header shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center font-bold text-lg tracking-tight">
+          ∫
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base tracking-wide uppercase">НМТ • Математика</span>
+            <span class="hidden sm:inline-block text-xs bg-blue-800 border border-blue-600 px-2 py-0.5 rounded">Завдання минулих років</span>
+          </div>
+          <p class="text-xs text-blue-200">Тема: Первісна, визначений інтеграл та його застосування</p>
+        </div>
+      </div>
+
+      <!-- Кнопки панелі: Довідкові матеріали, Таймер, Завершити -->
+      <div id="exam-controls" class="hidden flex items-center gap-2 sm:gap-3">
+        <button onclick="toggleRefModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Довідкові матеріали</span>
+        </button>
+
+        <div class="px-3 py-1.5 rounded-lg bg-blue-950/70 border border-blue-700 font-mono text-xs sm:text-sm font-semibold flex items-center gap-1.5" title="Залишок часу">
+          <span>⏱</span>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <button id="finish-top-btn" onclick="openFinishConfirm()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-sm">
+          Завершити тест
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ЕКРАН 1: СТАРТ / АВТОРИЗАЦІЯ УЧАСНИКА -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
+    <div id="start-screen" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-10 max-w-2xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-4">
+        <span>Тематичний тренажер у форматі НМТ</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold text-gray-900 mb-3">
+        Первісна, визначений інтеграл та його застосування
+      </h1>
+      <p class="text-sm sm:text-base text-gray-600 mb-6 leading-relaxed">
+        Тест сформовано на основі реальних завдань ЗНО та НМТ з математики минулих років. Інтерфейс відповідає офіційній тестувальній платформі УЦОЯО: ви можете вільно перемикатися між завданнями, користуватися вбудованими довідковими матеріалами та зберігати відповіді.
+      </p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6 space-y-2 text-sm text-gray-700">
+        <div class="flex items-center justify-between">
+          <span>Кількість завдань:</span>
+          <span class="font-semibold text-gray-900">12 завдань (10 тестів + 2 на відповідність)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Максимальний тестовий бал:</span>
+          <span class="font-semibold text-gray-900">16 балів</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Рекомендований час:</span>
+          <span class="font-semibold text-gray-900">45 хвилин</span>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <label for="student-name" class="block text-sm font-semibold text-gray-800 mb-1.5">
+          Прізвище та ім'я учасника тестування <span class="text-red-600">*</span>
+        </label>
+        <input
+          type="text"
+          id="student-name"
+          placeholder="Наприклад: Коваленко Олена (11-А)"
+          class="w-full px-4 py-2.5 rounded-lg border border-gray-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm sm:text-base"
+          oninput="document.getElementById('name-error').classList.add('hidden')"
+        />
+        <p id="name-error" class="hidden text-xs font-medium text-red-600 mt-1.5">
+          Будь ласка, введіть прізвище та ім'я перед початком тестування.
+        </p>
+      </div>
+
+      <button onclick="startTest()" class="w-full py-3 px-6 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-sm transition">
+        Розпочати виконання тесту
+      </button>
+    </div>
+
+    <!-- ЕКРАН 2: РОБОЧА ЗОНА ТЕСТУВАННЯ НМТ -->
+    <div id="test-screen" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- ЛІВА / ОСНОВНА КОЛОНКА: КАРТКА ПОТОЧНОГО ЗАВДАННЯ -->
+        <div class="lg:col-span-8 bg-white rounded-xl shadow-sm border border-gray-200 p-5 sm:p-8 order-2 lg:order-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-gray-100">
+            <div class="flex items-center gap-2.5">
+              <span id="q-number-badge" class="px-3 py-1 rounded-md bg-blue-600 text-white font-bold text-sm">Завдання 1</span>
+              <span id="q-type-label" class="text-xs sm:text-sm font-medium text-gray-500">Вибір однієї правильної відповіді (1 бал)</span>
+            </div>
+            <span id="q-source-tag" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded font-medium">ЗНО / НМТ</span>
+          </div>
+
+          <!-- Умова завдання + SVG графік якщо є -->
+          <div id="q-body" class="text-base sm:text-[17px] text-gray-900 leading-relaxed mb-6 space-y-4"></div>
+
+          <!-- Варіанти відповіді (Single Choice або Matching) -->
+          <div id="q-answer-area" class="mb-6"></div>
+
+          <!-- Кнопка "Зберегти відповідь" та навігація Назад / Вперед -->
+          <div class="pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <button id="prev-btn" onclick="goQuestion(currentIndex - 1)" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none">
+              ← Попереднє
+            </button>
+
+            <button id="save-answer-btn" onclick="saveCurrentAnswer()" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+              Зберегти відповідь
+            </button>
+
+            <button id="next-btn" onclick="goQuestion(currentIndex + 1)" class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none">
+              Наступне →
+            </button>
+          </div>
+
+          <!-- Індикатор збереження відповіді -->
+          <div id="save-toast" class="hidden mt-3 text-center text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-md py-1.5">
+            ✓ Відповідь збережено
+          </div>
+        </div>
+
+        <!-- ПРАВА ВЕРХНЯ ПАНЕЛЬ: ХІД ВИКОНАННЯ ЗАВДАНЬ (ЯК НА НМТ) -->
+        <aside class="lg:col-span-4 bg-white rounded-xl shadow-sm border border-gray-200 p-4 order-1 lg:order-2 lg:sticky lg:top-20">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-gray-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-gray-700">Хід виконання завдань</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700">
+              <strong id="answered-counter">0</strong> / 12
+            </span>
+          </div>
+          <div id="nav-grid" class="grid grid-cols-6 gap-2 mb-3"></div>
+          <div class="flex flex-wrap items-center gap-3 pt-2.5 border-t border-gray-100 text-[11px] text-gray-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block"></span> Поточне</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-400 inline-block"></span> Збережено</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-white border border-gray-300 inline-block"></span> Не виконано</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ЕКРАН 3: РЕЗУЛЬТАТИ ТЕСТУВАННЯ -->
+    <div id="result-screen" class="hidden space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-gray-200">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Протокол тестування НМТ</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mt-1" id="res-student-name">Учасник</h2>
+          </div>
+          <button onclick="restartTest()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+            Пройти тест повторно
+          </button>
+        </div>
+
+        <!-- Статус відправки в Google Таблицю -->
+        <div id="sheets-banner" class="hidden mb-6 p-3.5 rounded-lg border text-sm font-medium flex items-center gap-2.5">
+          <span id="sheets-icon">⏳</span>
+          <span id="sheets-msg">Надсилання результатів до Google Таблиці...</span>
+        </div>
+
+        <!-- Підсумкові картки -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-medium text-gray-500 uppercase">Тестовий бал</div>
+            <div class="text-2xl sm:text-3xl font-bold text-blue-700 mt-1" id="res-score">0 / 16</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-medium text-gray-500 uppercase">Рівень виконання</div>
+            <div class="text-2xl sm:text-3xl font-bold text-gray-900 mt-1" id="res-percent">0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center">
+            <div class="text-xs font-medium text-gray-500 uppercase">Витрачений час</div>
+            <div class="text-2xl sm:text-3xl font-bold text-gray-700 mt-1" id="res-time">00:00</div>
+          </div>
+        </div>
+
+        <!-- Детальна таблиця відповідей -->
+        <h3 class="text-base font-bold text-gray-900 mb-3">Деталізація відповідей за завданнями:</h3>
+        <div id="res-breakdown" class="space-y-3"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ДОВІДКОВІ МАТЕРІАЛИ НМТ -->
+  <div id="ref-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between">
+        <span class="font-semibold text-sm sm:text-base">Довідкові матеріали (Первісна та інтеграл)</span>
+        <button onclick="toggleRefModal()" class="text-gray-300 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="ref-modal-body" class="p-5 overflow-y-auto space-y-5 text-sm text-gray-800">
+        <!-- Заповнюється автоматично з відрендереними формулами KaTeX -->
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ЗАВЕРШЕННЯ ТЕСТУ -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Завершити виконання тесту?</h3>
+      <p id="confirm-summary-text" class="text-sm text-gray-600 mb-5"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeFinishConfirm()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">
+          Повернутися до тесту
+        </button>
+        <button onclick="finishTest()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+          Так, завершити
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // НАДІЙНИЙ РЕНДЕРИНГ ФОРМУЛ (ПРАЦЮЄ ЗАВЖДИ, БЕЗ ВИДИМИХ СИМВОЛІВ $)
+    // =========================================================================
+    function renderFallbackMath(tex) {
+      let s = tex.trim();
+      s = s.replace(/\\displaystyle\s*/g, "");
+      s = s.replace(/\\left\(/g, "(").replace(/\\right\)/g, ")");
+      s = s.replace(/\\left\[/g, "[").replace(/\\right\]/g, "]");
+      s = s.replace(/\\left\|/g, "|").replace(/\\right\|/g, "|");
+      s = s.replace(/\{,\}/g, ",");
+      s = s.replace(/\\,/g, " ").replace(/\\;/g, " ");
+      s = s.replace(/\\text\{([^}]+)\}/g, "$1");
+      s = s.replace(/\\operatorname\{([^}]+)\}/g, "$1");
+      s = s.replace(/\\pi\b/g, "π").replace(/\\alpha\b/g, "α");
+      s = s.replace(/\\ne\b/g, "≠").replace(/\\ge\b/g, "≥").replace(/\\le\b/g, "≤");
+      s = s.replace(/\\sin\b/g, "sin").replace(/\\cos\b/g, "cos").replace(/\\ln\b/g, "ln");
+
+      // Інтеграл з межами \int_{a}^{b}
+      s = s.replace(/\\int_\{([^}]+)\}\^\{([^}]+)\}/g, (_, low, high) => {
+        return `<span class="math-int"><span class="math-int-sym">∫</span><span class="math-int-limits"><span>${high}</span><span>${low}</span></span></span>`;
+      });
+
+      // Дроби \dfrac{a}{b} та \frac{a}{b} (підтримує вкладеність у 2 проходи)
+      for (let i = 0; i < 2; i++) {
+        s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
+          return `<span class="math-frac"><span class="math-frac-num">${num}</span><span class="math-frac-den">${den}</span></span>`;
+        });
+      }
+
+      // Квадратний корінь \sqrt{x}
+      s = s.replace(/\\sqrt\{([^}]+)\}/g, "√($1)");
+
+      // Степені та індекси у фігурних дужках і без них
+      s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+      s = s.replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
+      s = s.replace(/_\{([^}]+)\}/g, "<sub>$1</sub>");
+      s = s.replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
+
+      return `<span class="font-serif tracking-wide">${s}</span>`;
+    }
+
+    function formatMathText(rawText) {
+      if (!rawText) return "";
+      const renderSingleTex = (tex, displayMode) => {
+        if (window.katex && typeof window.katex.renderToString === "function") {
+          try {
+            return window.katex.renderToString(tex.trim(), { displayMode, throwOnError: false });
+          } catch (e) {
+            return renderFallbackMath(tex);
+          }
+        }
+        return renderFallbackMath(tex);
+      };
+
+      let processed = rawText.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => renderSingleTex(tex, true));
+      processed = processed.replace(/\$([^$]+?)\$/g, (_, tex) => renderSingleTex(tex, false));
+      return processed;
+    }
+
+    // =========================================================================
+    // ТОЙ САМИЙ СКРИПТ GOOGLE ТАБЛИЦІ (зберігає результати у ваш файл)
+    // =========================================================================
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbznyhhtfIp8tS15u-e0NfeKVw0FarxIEBo-PRhEoDKM9dXRwL8jv0PUHAWIUhweJCeu/exec";
+
+    // =========================================================================
+    // БАНК РЕАЛЬНИХ ЗАВДАНЬ НМТ / ЗНО МИНУЛИХ РОКІВ (ІНТЕГРАЛ ТА ЗАСТОСУВАННЯ)
+    // =========================================================================
+    const NMT_QUESTIONS = [
+      {
+        id: 1,
+        type: "single",
+        points: 1,
+        source: "ЗНО / НМТ • Первісна",
+        question: "Укажіть загальний вигляд первісних для функції $f(x) = 3x^2 - 4x + 5$.",
+        options: [
+          "$F(x) = x^3 - 2x^2 + 5x + C$",
+          "$F(x) = 6x - 4 + C$",
+          "$F(x) = 3x^3 - 4x^2 + 5x + C$",
+          "$F(x) = x^3 - 4x^2 + 5 + C$",
+          "$F(x) = \\dfrac{x^3}{3} - 2x^2 + 5x + C$"
+        ],
+        correct: 0
+      },
+      {
+        id: 2,
+        type: "single",
+        points: 1,
+        source: "НМТ 2023 • Первісна складеної функції",
+        question: "Знайдіть первісну $F(x)$ для функції $f(x) = \\cos(2x)$, графік якої проходить через точку $A\\left(\\dfrac{\\pi}{4};\\; 3\\right)$.",
+        options: [
+          "$F(x) = \\dfrac{1}{2}\\sin(2x) + 2{,}5$",
+          "$F(x) = 2\\sin(2x) + 1$",
+          "$F(x) = -\\dfrac{1}{2}\\sin(2x) + 3{,}5$",
+          "$F(x) = \\sin(2x) + 2$",
+          "$F(x) = \\dfrac{1}{2}\\sin(2x) + 3$"
+        ],
+        correct: 0
+      },
+      {
+        id: 3,
+        type: "single",
+        points: 1,
+        source: "НМТ 2024 • Обчислення інтеграла",
+        question: "Обчисліть визначений інтеграл $\\displaystyle\\int_{1}^{3} (4x - 1)\\,dx$.",
+        options: [
+          "$12$",
+          "$14$",
+          "$16$",
+          "$18$",
+          "$8$"
+        ],
+        correct: 1
+      },
+      {
+        id: 4,
+        type: "single",
+        points: 1,
+        source: "ЗНО / НМТ • Геометричний зміст інтеграла",
+        question: "На рисунку зображено графік функції $y = f(x)$, визначеної на проміжку $[-2; 4]$. Укажіть формулу для обчислення площі зафарбованої фігури.",
+        svg: `
+          <div class="flex justify-center my-2">
+            <svg viewBox="0 0 320 190" class="w-full max-w-sm border border-gray-200 rounded-lg bg-white p-2">
+              <g stroke="#f1f5f9" stroke-width="1">
+                <line x1="40" y1="20" x2="40" y2="160"/><line x1="80" y1="20" x2="80" y2="160"/>
+                <line x1="160" y1="20" x2="160" y2="160"/><line x1="200" y1="20" x2="200" y2="160"/>
+                <line x1="240" y1="20" x2="240" y2="160"/><line x1="280" y1="20" x2="280" y2="160"/>
+                <line x1="20" y1="40" x2="300" y2="40"/><line x1="20" y1="80" x2="300" y2="80"/>
+              </g>
+              <path d="M 160 120 L 160 72 Q 200 35 240 60 L 240 120 Z" fill="#bfdbfe" opacity="0.85"/>
+              <line x1="20" y1="120" x2="300" y2="120" stroke="#334155" stroke-width="1.5"/>
+              <line x1="120" y1="170" x2="120" y2="15" stroke="#334155" stroke-width="1.5"/>
+              <polygon points="300,120 293,116 293,124" fill="#334155"/>
+              <polygon points="120,15 116,22 124,22" fill="#334155"/>
+              <path d="M 40 140 Q 90 120 120 100 T 200 48 T 280 95" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+              <line x1="160" y1="72" x2="160" y2="120" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <line x1="240" y1="60" x2="240" y2="120" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="3,3"/>
+              <text x="292" y="135" font-size="12" fill="#334155" font-style="italic">x</text>
+              <text x="106" y="24" font-size="12" fill="#334155" font-style="italic">y</text>
+              <text x="108" y="134" font-size="11" fill="#334155">0</text>
+              <text x="156" y="135" font-size="12" font-weight="bold" fill="#1e3a8a">1</text>
+              <text x="236" y="135" font-size="12" font-weight="bold" fill="#1e3a8a">3</text>
+              <text x="245" y="48" font-size="12" font-weight="bold" fill="#1d4ed8">y = f(x)</text>
+            </svg>
+          </div>
+        `,
+        options: [
+          "$S = \\displaystyle\\int_{1}^{3} f(x)\\,dx$",
+          "$S = \\displaystyle\\int_{0}^{3} f(x)\\,dx$",
+          "$S = \\displaystyle\\int_{3}^{1} f(x)\\,dx$",
+          "$S = \\displaystyle\\int_{-2}^{4} f(x)\\,dx$",
+          "$S = f(3) - f(1)$"
+        ],
+        correct: 0
+      },
+      {
+        id: 5,
+        type: "single",
+        points: 1,
+        source: "НМТ 2023 • Площа фігури",
+        question: "Обчисліть площу фігури, обмеженої параболою $y = x^2 + 1$, віссю $Ox$ та прямими $x = 0$ і $x = 3$.",
+        options: [
+          "$9$",
+          "$10$",
+          "$12$",
+          "$28$",
+          "$6$"
+        ],
+        correct: 2
+      },
+      {
+        id: 6,
+        type: "single",
+        points: 1,
+        source: "ЗНО / НМТ • Тригонометричний інтеграл",
+        question: "Обчисліть $\\displaystyle\\int_{0}^{\\frac{\\pi}{2}} \\sin x\\,dx$.",
+        options: [
+          "$0$",
+          "$-1$",
+          "$1$",
+          "$2$",
+          "$\\dfrac{\\pi}{2}$"
+        ],
+        correct: 2
+      },
+      {
+        id: 7,
+        type: "single",
+        points: 1,
+        source: "НМТ 2024 • Показникова та степенева функція",
+        question: "Обчисліть значення інтеграла $\\displaystyle\\int_{0}^{1} \\left(e^x + 2x\\right)dx$.",
+        options: [
+          "$e$",
+          "$e + 1$",
+          "$e - 1$",
+          "$e + 2$",
+          "$2e$"
+        ],
+        correct: 0
+      },
+      {
+        id: 8,
+        type: "single",
+        points: 1,
+        source: "ЗНО / НМТ • Площа між двома графіками",
+        question: "Обчисліть площу фігури, обмеженої лініями $y = 4 - x^2$ та $y = 0$.",
+        options: [
+          "$\\dfrac{16}{3}$",
+          "$\\dfrac{32}{3}$",
+          "$8$",
+          "$\\dfrac{8}{3}$",
+          "$16$"
+        ],
+        correct: 1
+      },
+      {
+        id: 9,
+        type: "single",
+        points: 1,
+        source: "ЗНО / НМТ • Фізичний зміст інтеграла",
+        question: "Матеріальна точка рухається прямолінійно зі швидкістю $v(t) = 3t^2 + 2t$ (м/с). Знайдіть шлях (у метрах), який пройшла точка за проміжок часу від $t_1 = 1\\text{ с}$ до $t_2 = 3\\text{ с}$.",
+        options: [
+          "$32\\text{ м}$",
+          "$34\\text{ м}$",
+          "$26\\text{ м}$",
+          "$36\\text{ м}$",
+          "$28\\text{ м}$"
+        ],
+        correct: 1
+      },
+      {
+        id: 10,
+        type: "single",
+        points: 1,
+        source: "НМТ 2024 • Властивості визначеного інтеграла",
+        question: "Відомо, що $\\displaystyle\\int_{1}^{5} f(x)\\,dx = 12$. Обчисліть $\\displaystyle\\int_{1}^{5} \\left(2f(x) - 3\\right)dx$.",
+        options: [
+          "$12$",
+          "$21$",
+          "$15$",
+          "$9$",
+          "$24$"
+        ],
+        correct: 0
+      },
+      {
+        id: 11,
+        type: "matching",
+        points: 3,
+        source: "ЗНО / НМТ • Завдання на відповідність (1–3)",
+        question: "Установіть відповідність між функцією $f(x)$ (1–3) та її первісною $F(x)$ (А–Д).",
+        leftItems: [
+          { num: "1", text: "$f(x) = \\dfrac{1}{x^2}$" },
+          { num: "2", text: "$f(x) = \\dfrac{1}{\\sqrt{x}}$" },
+          { num: "3", text: "$f(x) = \\dfrac{3}{x}$" }
+        ],
+        rightOptions: [
+          { letter: "А", text: "$F(x) = 2\\sqrt{x}$" },
+          { letter: "Б", text: "$F(x) = -\\dfrac{1}{x}$" },
+          { letter: "В", text: "$F(x) = 3\\ln|x|$" },
+          { letter: "Г", text: "$F(x) = \\dfrac{1}{2}\\sqrt{x}$" },
+          { letter: "Д", text: "$F(x) = \\ln|3x|$" }
+        ],
+        correctMap: { 0: 1, 1: 0, 2: 2 }
+      },
+      {
+        id: 12,
+        type: "matching",
+        points: 3,
+        source: "НМТ • Завдання на відповідність (1–3)",
+        question: "Установіть відповідність між визначеним інтегралом (1–3) та його числовим значенням (А–Д).",
+        leftItems: [
+          { num: "1", text: "$\\displaystyle\\int_{0}^{2} 3x^2\\,dx$" },
+          { num: "2", text: "$\\displaystyle\\int_{1}^{9} \\dfrac{1}{2\\sqrt{x}}\\,dx$" },
+          { num: "3", text: "$\\displaystyle\\int_{0}^{\\frac{\\pi}{4}} \\dfrac{1}{\\cos^2 x}\\,dx$" }
+        ],
+        rightOptions: [
+          { letter: "А", text: "$1$" },
+          { letter: "Б", text: "$2$" },
+          { letter: "В", text: "$4$" },
+          { letter: "Г", text: "$8$" },
+          { letter: "Д", text: "$0$" }
+        ],
+        correctMap: { 0: 3, 1: 1, 2: 0 }
+      }
+    ];
+
+    // =========================================================================
+    // ЗАПОВНЕННЯ ДОВІДКОВИХ МАТЕРІАЛІВ З ФОРМУЛАМИ KATEX
+    // =========================================================================
+    function buildReferenceMaterials() {
+      const container = document.getElementById("ref-modal-body");
+      const rows = [
+        ["$k$ (стала)", "$kx + C$"],
+        ["$x^\\alpha$ ($\\alpha \\ne -1$)", "$\\dfrac{x^{\\alpha+1}}{\\alpha+1} + C$"],
+        ["$\\dfrac{1}{x}$", "$\\ln|x| + C$"],
+        ["$e^x$", "$e^x + C$"],
+        ["$a^x$ ($a>0, a\\ne 1$)", "$\\dfrac{a^x}{\\ln a} + C$"],
+        ["$\\sin x$", "$-\\cos x + C$"],
+        ["$\\cos x$", "$\\sin x + C$"],
+        ["$\\dfrac{1}{\\cos^2 x}$", "$\\operatorname{tg} x + C$"],
+        ["$\\dfrac{1}{\\sin^2 x}$", "$-\\operatorname{ctg} x + C$"]
+      ];
+
+      let tableRowsHTML = rows.map(r => `
+        <tr>
+          <td class="border border-gray-300 px-3 py-1.5">${formatMathText(r[0])}</td>
+          <td class="border border-gray-300 px-3 py-1.5">${formatMathText(r[1])}</td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <div>
+          <h4 class="font-bold text-blue-900 mb-2 border-b pb-1">Таблиця первісних для деяких функцій</h4>
+          <table class="w-full border-collapse border border-gray-300 text-left">
+            <thead>
+              <tr class="bg-gray-100">
+                <th class="border border-gray-300 px-3 py-2">Функція ${formatMathText("$f(x)$")}</th>
+                <th class="border border-gray-300 px-3 py-2">Загальний вигляд первісних ${formatMathText("$F(x) + C$")}</th>
+              </tr>
+            </thead>
+            <tbody>${tableRowsHTML}</tbody>
+          </table>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3.5 space-y-2">
+          <h4 class="font-bold text-blue-900">Основні правила та формула Ньютона — Лейбніца</h4>
+          <p>${formatMathText("• Якщо $F(x)$ — первісна для $f(x)$, то для $f(kx + b)$ первісною є $\\dfrac{1}{k}F(kx + b) + C$.")}</p>
+          <p>${formatMathText("• Формула Ньютона — Лейбніца: $\\displaystyle\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)$.")}</p>
+          <p>${formatMathText("• Площа криволінійної трапеції, обмеженої зверху графіком $y = f(x) \\ge 0$, знизу віссю $Ox$ та прямими $x = a$, $x = b$: $S = \\displaystyle\\int_{a}^{b} f(x)\\,dx$.")}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // СТАН ТЕСТУВАННЯ
+    // =========================================================================
+    let studentName = "";
+    let currentIndex = 0;
+    let savedAnswers = new Array(NMT_QUESTIONS.length).fill(null);
+    let draftAnswer = null;
+
+    let timerInterval = null;
+    let secondsRemaining = 45 * 60;
+    let startTimeStamp = null;
+
+    function startTest() {
+      const input = document.getElementById("student-name");
+      const nameVal = input.value.trim();
+      if (!nameVal) {
+        document.getElementById("name-error").classList.remove("hidden");
+        input.focus();
+        return;
+      }
+
+      studentName = nameVal;
+      currentIndex = 0;
+      savedAnswers = new Array(NMT_QUESTIONS.length).fill(null);
+      secondsRemaining = 45 * 60;
+      startTimeStamp = Date.now();
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("test-screen").classList.remove("hidden");
+      document.getElementById("exam-controls").classList.remove("hidden");
+
+      startTimer();
+      renderNavGrid();
+      goQuestion(0);
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        secondsRemaining--;
+        updateTimerUI();
+        if (secondsRemaining <= 0) {
+          clearInterval(timerInterval);
+          finishTest();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(Math.max(0, secondsRemaining) / 60);
+      const secs = Math.max(0, secondsRemaining) % 60;
+      document.getElementById("timer-display").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderNavGrid() {
+      const grid = document.getElementById("nav-grid");
+      grid.innerHTML = "";
+      let answeredCount = 0;
+
+      NMT_QUESTIONS.forEach((q, idx) => {
+        const isAnswered = isQuestionAnswered(idx);
+        if (isAnswered) answeredCount++;
+
+        const btn = document.createElement("button");
+        btn.className = "nmt-q-btn";
+        if (isAnswered) btn.classList.add("answered");
+        if (idx === currentIndex) btn.classList.add("active");
+        btn.textContent = q.id;
+        btn.onclick = () => goQuestion(idx);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById("answered-counter").textContent = answeredCount;
+    }
+
+    function isQuestionAnswered(idx) {
+      const ans = savedAnswers[idx];
+      if (ans === null || ans === undefined) return false;
+      if (NMT_QUESTIONS[idx].type === "single") return true;
+      if (NMT_QUESTIONS[idx].type === "matching") {
+        return ans[0] !== undefined && ans[1] !== undefined && ans[2] !== undefined;
+      }
+      return false;
+    }
+
+    function goQuestion(idx) {
+      if (idx < 0 || idx >= NMT_QUESTIONS.length) return;
+      currentIndex = idx;
+      const q = NMT_QUESTIONS[idx];
+
+      if (q.type === "single") {
+        draftAnswer = savedAnswers[idx];
+      } else {
+        draftAnswer = savedAnswers[idx] ? { ...savedAnswers[idx] } : {};
+      }
+
+      document.getElementById("q-number-badge").textContent = `Завдання ${q.id}`;
+      document.getElementById("q-type-label").textContent =
+        q.type === "single"
+          ? "Вибір однієї правильної відповіді (1 бал)"
+          : "Установлення відповідності — логічні пари (до 3 балів)";
+      document.getElementById("q-source-tag").textContent = q.source;
+
+      const qBody = document.getElementById("q-body");
+      qBody.innerHTML = `<p>${formatMathText(q.question)}</p>${q.svg ? q.svg : ""}`;
+
+      renderAnswerArea(q);
+
+      document.getElementById("prev-btn").disabled = idx === 0;
+      document.getElementById("next-btn").disabled = idx === NMT_QUESTIONS.length - 1;
+      document.getElementById("save-toast").classList.add("hidden");
+
+      renderNavGrid();
+    }
+
+    function renderAnswerArea(q) {
+      const area = document.getElementById("q-answer-area");
+      area.innerHTML = "";
+
+      if (q.type === "single") {
+        const letters = ["А", "Б", "В", "Г", "Д"];
+        const list = document.createElement("div");
+        list.className = "space-y-2.5";
+
+        q.options.forEach((opt, optIdx) => {
+          const row = document.createElement("div");
+          const isSelected = draftAnswer === optIdx;
+          row.className = `nmt-option-row p-3.5 flex items-center gap-3.5 ${isSelected ? "selected" : ""}`;
+          row.innerHTML = `
+            <div class="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 ${
+              isSelected ? "border-blue-600 bg-blue-600 text-white" : "border-gray-400 text-gray-700"
+            }">
+              ${letters[optIdx]}
+            </div>
+            <div class="text-sm sm:text-base text-gray-900">${formatMathText(opt)}</div>
+          `;
+          row.onclick = () => {
+            draftAnswer = optIdx;
+            renderAnswerArea(q);
+          };
+          list.appendChild(row);
+        });
+
+        area.appendChild(list);
+      } else if (q.type === "matching") {
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-6";
+
+        const columnsGrid = document.createElement("div");
+        columnsGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200";
+
+        let leftHTML = `<div class="space-y-2.5"><div class="text-xs font-bold uppercase text-gray-500 mb-1">Початок твердження / вираз</div>`;
+        q.leftItems.forEach(item => {
+          leftHTML += `
+            <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-lg border border-gray-200">
+              <span class="w-6 h-6 rounded bg-blue-100 text-blue-800 font-bold text-xs flex items-center justify-center shrink-0">${item.num}</span>
+              <span class="text-sm sm:text-base">${formatMathText(item.text)}</span>
+            </div>`;
+        });
+        leftHTML += `</div>`;
+
+        let rightHTML = `<div class="space-y-2.5"><div class="text-xs font-bold uppercase text-gray-500 mb-1">Варіанти відповіді</div>`;
+        q.rightOptions.forEach(opt => {
+          rightHTML += `
+            <div class="flex items-center gap-2.5 bg-white p-2.5 rounded-lg border border-gray-200">
+              <span class="w-6 h-6 rounded bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center shrink-0">${opt.letter}</span>
+              <span class="text-sm sm:text-base">${formatMathText(opt.text)}</span>
+            </div>`;
+        });
+        rightHTML += `</div>`;
+
+        columnsGrid.innerHTML = leftHTML + rightHTML;
+        wrapper.appendChild(columnsGrid);
+
+        const matrixBox = document.createElement("div");
+        matrixBox.className = "inline-block bg-white border border-gray-300 rounded-xl p-4";
+        let tableHTML = `
+          <div class="text-xs font-semibold text-gray-600 mb-2">Позначте відповідність у таблиці:</div>
+          <table class="border-collapse">
+            <thead>
+              <tr>
+                <th class="w-10 h-9"></th>
+                ${q.rightOptions.map(o => `<th class="w-11 h-9 text-center text-sm font-bold text-gray-700">${o.letter}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+        `;
+
+        q.leftItems.forEach((item, rIdx) => {
+          tableHTML += `<tr><td class="font-bold text-sm text-gray-800 pr-3 text-right">${item.num}</td>`;
+          q.rightOptions.forEach((opt, cIdx) => {
+            const isChecked = draftAnswer && draftAnswer[rIdx] === cIdx;
+            tableHTML += `
+              <td class="p-1">
+                <button type="button" onclick="selectMatchCell(${rIdx}, ${cIdx})" class="match-cell ${isChecked ? "checked" : ""}">
+                  ${isChecked ? "✕" : ""}
+                </button>
+              </td>
+            `;
+          });
+          tableHTML += `</tr>`;
+        });
+
+        tableHTML += `</tbody></table>`;
+        matrixBox.innerHTML = tableHTML;
+        wrapper.appendChild(matrixBox);
+        area.appendChild(wrapper);
+      }
+    }
+
+    function selectMatchCell(rowIdx, colIdx) {
+      if (!draftAnswer) draftAnswer = {};
+      draftAnswer[rowIdx] = colIdx;
+      const q = NMT_QUESTIONS[currentIndex];
+      renderAnswerArea(q);
+    }
+
+    function saveCurrentAnswer() {
+      const q = NMT_QUESTIONS[currentIndex];
+      if (q.type === "single") {
+        if (draftAnswer === null || draftAnswer === undefined) return;
+        savedAnswers[currentIndex] = draftAnswer;
+      } else {
+        savedAnswers[currentIndex] = { ...draftAnswer };
+      }
+
+      renderNavGrid();
+      const toast = document.getElementById("save-toast");
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 1800);
+    }
+
+    function toggleRefModal() {
+      const modal = document.getElementById("ref-modal");
+      if (modal.classList.contains("hidden")) {
+        buildReferenceMaterials();
+        modal.classList.remove("hidden");
+      } else {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function openFinishConfirm() {
+      const q = NMT_QUESTIONS[currentIndex];
+      if (q.type === "single" && draftAnswer !== null && draftAnswer !== undefined) {
+        savedAnswers[currentIndex] = draftAnswer;
+      } else if (q.type === "matching" && draftAnswer && Object.keys(draftAnswer).length > 0) {
+        savedAnswers[currentIndex] = { ...draftAnswer };
+      }
+      renderNavGrid();
+
+      let count = 0;
+      for (let i = 0; i < NMT_QUESTIONS.length; i++) {
+        if (isQuestionAnswered(i)) count++;
+      }
+
+      document.getElementById("confirm-summary-text").textContent =
+        `Ви надали відповідь на ${count} із ${NMT_QUESTIONS.length} завдань. Після завершення тесту змінити відповіді буде неможливо.`;
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function closeFinishConfirm() {
+      document.getElementById("confirm-modal").classList.add("hidden");
+    }
+
+    function finishTest() {
+      closeFinishConfirm();
+      clearInterval(timerInterval);
+
+      const elapsedSec = Math.floor((Date.now() - startTimeStamp) / 1000);
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      const formattedTime = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      document.getElementById("test-screen").classList.add("hidden");
+      document.getElementById("exam-controls").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+
+      let totalScore = 0;
+      const maxScore = 16;
+      const wrongList = [];
+      const letters = ["А", "Б", "В", "Г", "Д"];
+
+      const breakdownContainer = document.getElementById("res-breakdown");
+      breakdownContainer.innerHTML = "";
+
+      NMT_QUESTIONS.forEach((q, idx) => {
+        const userAns = savedAnswers[idx];
+        let earned = 0;
+        let userText = "Не надано відповіді";
+        let correctText = "";
+
+        if (q.type === "single") {
+          correctText = `${letters[q.correct]} (${formatMathText(q.options[q.correct])})`;
+          if (userAns !== null && userAns !== undefined) {
+            userText = `${letters[userAns]} (${formatMathText(q.options[userAns])})`;
+            if (userAns === q.correct) {
+              earned = 1;
+            }
+          }
+          if (earned < 1) wrongList.push(`№${q.id}`);
+        } else {
+          const pairsUser = [];
+          const pairsCorrect = [];
+          for (let r = 0; r < 3; r++) {
+            const cCorr = q.correctMap[r];
+            pairsCorrect.push(`${r + 1}—${letters[cCorr]}`);
+            if (userAns && userAns[r] !== undefined) {
+              pairsUser.push(`${r + 1}—${letters[userAns[r]]}`);
+              if (userAns[r] === cCorr) earned++;
+            } else {
+              pairsUser.push(`${r + 1}—?`);
+            }
+          }
+          userText = pairsUser.join(", ");
+          correctText = pairsCorrect.join(", ");
+          if (earned < 3) wrongList.push(`№${q.id} (${earned}/3)`);
+        }
+
+        totalScore += earned;
+
+        const isFull = earned === q.points;
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl border ${
+          isFull ? "bg-emerald-50/60 border-emerald-200" : "bg-red-50/50 border-red-200"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-bold text-sm text-gray-900">Завдання ${q.id} <span class="font-normal text-xs text-gray-500">(${q.source})</span></span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded ${
+              isFull ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"
+            }">
+              ${earned} / ${q.points} б.
+            </span>
+          </div>
+          <p class="text-sm text-gray-800 mb-2">${formatMathText(q.question)}</p>
+          <div class="text-xs sm:text-sm space-y-1">
+            <div><span class="text-gray-500">Ваша відповідь:</span> <strong class="${isFull ? "text-emerald-700" : "text-red-700"}">${userText}</strong></div>
+            ${!isFull ? `<div><span class="text-gray-500">Правильна відповідь:</span> <strong class="text-emerald-700">${correctText}</strong></div>` : ""}
+          </div>
+        `;
+        breakdownContainer.appendChild(card);
+      });
+
+      const percent = Math.round((totalScore / maxScore) * 100);
+      document.getElementById("res-student-name").textContent = studentName;
+      document.getElementById("res-score").textContent = `${totalScore} / ${maxScore}`;
+      document.getElementById("res-percent").textContent = `${percent}%`;
+      document.getElementById("res-time").textContent = formattedTime;
+
+      // Відправка у вашу ж Google Таблицю
+      sendResultsToGoogleSheets({
+        timestamp: new Date().toLocaleString("uk-UA"),
+        studentName: studentName,
+        diamonds: totalScore,
+        totalQuestions: maxScore,
+        percentage: `${percent}%`,
+        rank: `НМТ Інтеграл (${totalScore}/${maxScore} б., час: ${formattedTime})`,
+        wrongQuestions: wrongList.length > 0 ? wrongList.join(", ") : "Без помилок"
+      });
+    }
+
+    async function sendResultsToGoogleSheets(payloadData) {
+      const banner = document.getElementById("sheets-banner");
+      const icon = document.getElementById("sheets-icon");
+      const msg = document.getElementById("sheets-msg");
+
+      if (!GOOGLE_SCRIPT_URL) return;
+
+      banner.className = "mb-6 p-3.5 rounded-lg border bg-amber-50 border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-2.5";
+      icon.textContent = "⏳";
+      msg.textContent = "Надсилання результатів до Google Таблиці...";
+      banner.classList.remove("hidden");
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payloadData)
+        });
+
+        banner.className = "mb-6 p-3.5 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2.5";
+        icon.textContent = "✅";
+        msg.textContent = "Результати успішно збережено у вашу Google Таблицю!";
+      } catch (err) {
+        banner.className = "mb-6 p-3.5 rounded-lg border bg-red-50 border-red-200 text-red-800 text-sm font-medium flex items-center gap-2.5";
+        icon.textContent = "⚠️";
+        msg.textContent = "Помилка під час відправки результатів до Google Таблиці.";
+      }
+    }
+
+    function restartTest() {
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
